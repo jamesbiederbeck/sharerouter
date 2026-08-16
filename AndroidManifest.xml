@@ -63,30 +63,30 @@
                 <data android:mimeType="application/gpx+xml" />
             </intent-filter>
 
-            <!-- Catch-all for file managers that send octet-stream or text/xml for .gpx files -->
+            <!-- Catch-all for file managers that send octet-stream or text/xml for
+                 .gpx files, narrowed to that extension so this activity doesn't
+                 become the handler for every unrecognized file on the device. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/octet-stream" android:pathPattern=".*\\.gpx" />
             </intent-filter>
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/xml" />
+                <data android:mimeType="text/xml" android:pathPattern=".*\\.gpx" />
             </intent-filter>
 
-            <!-- GPX shared via ACTION_SEND (e.g. navigation apps, email attachments) -->
+            <!-- GPX shared via ACTION_SEND (e.g. navigation apps, email attachments).
+                 No octet-stream SEND filter: EXTRA_STREAM URIs on SEND intents
+                 rarely expose a matchable path, so a broad octet-stream filter
+                 here would just be the same catch-all problem without any way
+                 to narrow it. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/gpx+xml" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
         </activity>

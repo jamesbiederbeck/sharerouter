@@ -13,16 +13,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.net.URLEncoder;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 public class ShareActivity extends Activity {
 
     // Configure your Wallabag instance URL here (no trailing slash)
     private static final String WALLABAG_BASE_URL = "https://your-wallabag.example.com";
-
-    private static final Pattern URL_PATTERN = Pattern.compile("https?://\\S+");
 
     private String sharedText;
     private TextView resultView;
@@ -116,8 +111,7 @@ public class ShareActivity extends Activity {
             actionButtons.setVisibility(View.GONE);
             return;
         }
-        cleanedUrl = stripTrackingParams(url);
-        cleanedUrl = applyCustomFilters(cleanedUrl);
+        cleanedUrl = cleanUrl(url);
         resultView.setText(cleanedUrl);
         actionButtons.setVisibility(View.VISIBLE);
     }
@@ -146,7 +140,7 @@ public class ShareActivity extends Activity {
             return;
         }
         try {
-            String encoded = URLEncoder.encode(url, "UTF-8");
+            String encoded = URLEncoder.encode(cleanUrl(url), "UTF-8");
             Uri target = Uri.parse(WALLABAG_BASE_URL + "/?action=add&url=" + encoded);
             startActivity(new Intent(Intent.ACTION_VIEW, target));
             finish();
@@ -156,8 +150,11 @@ public class ShareActivity extends Activity {
     }
 
     private String extractUrl(String text) {
-        Matcher m = URL_PATTERN.matcher(text);
-        return m.find() ? m.group() : null;
+        return UrlExtractor.extract(text);
+    }
+
+    private String cleanUrl(String url) {
+        return applyCustomFilters(stripTrackingParams(url));
     }
 
     private String stripTrackingParams(String url) {
@@ -169,14 +166,7 @@ public class ShareActivity extends Activity {
     }
 
     private String applyCustomFilters(String url) {
-        for (String regex : RegexFilterStore.load(this)) {
-            try {
-                url = url.replaceAll(regex, "");
-            } catch (PatternSyntaxException e) {
-                // skip filters that no longer compile
-            }
-        }
-        return url;
+        return CustomFilterPipeline.apply(url, RegexFilterStore.load(this));
     }
 
     private int dp(int value) {

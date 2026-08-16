@@ -1,6 +1,8 @@
 package dev.nobugs.sharerouter;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -42,6 +44,17 @@ public class FilterConfigActivity extends Activity {
 
         root.addView(TopBar.build(this, FilterConfigActivity.class, "Tracking Filters"));
 
+        TextView docText = new TextView(this);
+        docText.setText("Filters are subtractive: whatever a regex matches gets deleted from the "
+                + "string, wherever it appears. Saved filters run in the order shown below, each "
+                + "one against the previous filter's output, and the regex you're testing here "
+                + "runs last. Order matters when filters could interact \u2014 e.g. stripping "
+                + "\u201Cis=\\w+\u201D and then a trailing \u201C?\u201D needs the \u201Cis=\u201D "
+                + "filter to run first, since the \u201C?\u201D is only trailing after that "
+                + "filter removes the last query param. Reorder saved filters with \u2191/\u2193.");
+        docText.setPadding(0, 0, 0, dp(16));
+        root.addView(docText);
+
         TextView testLabel = new TextView(this);
         testLabel.setText("Test a regex");
         root.addView(testLabel);
@@ -63,6 +76,11 @@ public class FilterConfigActivity extends Activity {
         outputView.setPadding(0, dp(4), 0, dp(8));
         outputView.setTextIsSelectable(true);
         root.addView(outputView);
+
+        Button regexrBtn = new Button(this);
+        regexrBtn.setText("Open in RegexR");
+        regexrBtn.setOnClickListener(v -> openInRegexr());
+        root.addView(regexrBtn);
 
         TextWatcher watcher = new TextWatcher() {
             @Override
@@ -99,14 +117,7 @@ public class FilterConfigActivity extends Activity {
     }
 
     private void updateOutput() {
-        String result = inputField.getText().toString();
-        for (String savedRegex : RegexFilterStore.load(this)) {
-            try {
-                result = result.replaceAll(savedRegex, "");
-            } catch (PatternSyntaxException e) {
-                // skip filters that no longer compile
-            }
-        }
+        String result = CustomFilterPipeline.apply(inputField.getText().toString(), RegexFilterStore.load(this));
 
         String regex = regexField.getText().toString();
         if (!regex.isEmpty()) {
@@ -119,6 +130,18 @@ public class FilterConfigActivity extends Activity {
         }
 
         outputView.setText(result);
+    }
+
+    // Opens the current test string/regex in regexr.com's own editor, for
+    // debugging trickier patterns with its match highlighting and
+    // reference docs — regexr.com reads the pattern from ?expression= and
+    // the test string from ?text=, both URL-encoded.
+    private void openInRegexr() {
+        Uri uri = Uri.parse("https://regexr.com/").buildUpon()
+                .appendQueryParameter("expression", regexField.getText().toString())
+                .appendQueryParameter("text", inputField.getText().toString())
+                .build();
+        startActivity(new Intent(Intent.ACTION_VIEW, uri));
     }
 
     private void saveFilter() {

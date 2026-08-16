@@ -175,9 +175,9 @@ run: install
 	$(ADB) -s $(DEVICE) shell am start -n $(APP_ID)/.MainActivity
 
 # Plain-JVM unit tests for pure-Java logic (no android.jar/device needed —
-# android.jar is stub-only outside a device or Robolectric). Currently just
-# TrackingUrlCleaner; add more test/ sources as more logic gets extracted
-# out of the Android-dependent Activities.
+# android.jar is stub-only outside a device or Robolectric). Add more
+# test/ sources as more logic gets extracted out of the Android-dependent
+# Activities.
 TEST_CLASSES = out/test-classes
 .PHONY: test
 test:
@@ -185,8 +185,14 @@ test:
 	mkdir -p $(TEST_CLASSES)
 	javac -d $(TEST_CLASSES) \
 		src/dev/nobugs/sharerouter/TrackingUrlCleaner.java \
-		test/dev/nobugs/sharerouter/TrackingUrlCleanerTest.java
+		src/dev/nobugs/sharerouter/UrlExtractor.java \
+		src/dev/nobugs/sharerouter/CustomFilterPipeline.java \
+		test/dev/nobugs/sharerouter/TrackingUrlCleanerTest.java \
+		test/dev/nobugs/sharerouter/UrlExtractorTest.java \
+		test/dev/nobugs/sharerouter/CustomFilterPipelineTest.java
 	java -cp $(TEST_CLASSES) dev.nobugs.sharerouter.TrackingUrlCleanerTest
+	java -cp $(TEST_CLASSES) dev.nobugs.sharerouter.UrlExtractorTest
+	java -cp $(TEST_CLASSES) dev.nobugs.sharerouter.CustomFilterPipelineTest
 
 keystore:
 	keytool -genkeypair \

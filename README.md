@@ -42,6 +42,8 @@ The stock list won't catch everything — new trackers show up constantly, and s
 
 Filters are subtractive: whatever the regex matches gets deleted from the string. A filter like `is=\w+` removes just the tracking parameter's key/value pair, wherever it appears.
 
+This is also documented directly in the app above the test fields. If a pattern isn't behaving the way you expect, tap **Open in RegexR** to open it in [regexr.com](https://regexr.com/) with your current test string and regex prefilled, for its match highlighting and reference docs.
+
 ### Configuring Wallabag (optional)
 
 `ShareActivity.java` has a `WALLABAG_BASE_URL` constant near the top — set it to your own Wallabag instance (no trailing slash) to enable the **Add to Wallabag** button. Leave it as the placeholder if you don't use Wallabag; the tracking-cleanup features work regardless.
@@ -81,4 +83,4 @@ CI (`.github/workflows/release.yml`) builds and releases both variants on every 
 
 ## License
 
-App code has no explicit license file yet. Bundled dependencies (llama.cpp, programasweights-js) are MIT-licensed — see the in-app **Licenses** screen (hamburger menu, full build only) or `assets/licenses/`.
+App code is MIT-licensed — see `LICENSE`. Bundled dependencies (llama.cpp, programasweights-js) are also MIT-licensed — see the in-app **Licenses** screen (hamburger menu, full build only) or `assets/licenses/`.
