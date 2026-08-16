@@ -81,6 +81,10 @@ make PAW=1   # full build (default, ~8.5MB): adds on-device PAW inference
 
 CI (`.github/workflows/release.yml`) builds and releases both variants on every tag push.
 
+### Versioning
+
+There's no `versionName`/`versionCode` in `AndroidManifest.xml` — both are derived from git at build time and injected via `aapt2 link --version-name/--version-code`, so tagging a release (e.g. `v1.2.0`) is the only version bump needed. `versionName` is the nearest tag suffixed with `-full` or `-min` for the build variant (e.g. `v1.2.0-full`), since a PAW=0 and PAW=1 build of the same commit are different artifacts; `versionCode` is the total commit count. Building from an untagged or modified tree falls back to the short commit hash and/or a `-dirty` suffix.
+
 ## License
 
 App code is MIT-licensed — see `LICENSE`. Bundled dependencies (llama.cpp, programasweights-js) are also MIT-licensed — see the in-app **Licenses** screen (hamburger menu, full build only) or `assets/licenses/`.

@@ -7,6 +7,18 @@ APP_ID = dev.nobugs.sharerouter
 # (BuildConfig.PAW_ENABLED, see $(BUILD_CONFIG) below).
 PAW ?= 1
 
+# App version comes entirely from git — no versionName/versionCode in
+# AndroidManifest.xml — so tagging a release is the only place a version
+# needs bumping. versionName is the nearest tag (falling back to the short
+# commit hash if untagged, with a "-dirty" suffix on a modified tree),
+# suffixed with which build variant it is since PAW=0/1 APKs otherwise
+# share the same versionName despite being different artifacts.
+# versionCode is the total commit count, which only ever increases.
+GIT_DESCRIBE := $(shell git describe --tags --always --dirty 2>/dev/null || echo unknown)
+VERSION_SUFFIX = $(if $(filter 1,$(PAW)),full,min)
+VERSION_NAME = $(GIT_DESCRIBE)-$(VERSION_SUFFIX)
+VERSION_CODE := $(shell git rev-list --count HEAD 2>/dev/null || echo 1)
+
 ALL_SRC := $(shell find src -name "*.java")
 ifeq ($(PAW),1)
 SRC := $(ALL_SRC)
@@ -152,6 +164,9 @@ $(UNSIGNED): $(DEX) $(RESZIP) $(NATIVE_DEP) $(ASSETS) $(GEN_MANIFEST)
 		--manifest $(GEN_MANIFEST) \
 		--min-sdk-version 24 \
 		--target-sdk-version 33 \
+		--version-name $(VERSION_NAME) \
+		--version-code $(VERSION_CODE) \
+		--replace-version \
 		$(ASSET_FLAG) \
 		$(RESZIP) \
 		-o $(UNSIGNED)
